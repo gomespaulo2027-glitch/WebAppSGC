@@ -1,0 +1,52 @@
+name: Windows distribution validation
+on:
+  push:
+    branches: [modernization/phase-1-crm-core]
+  pull_request:
+    branches: [modernization/phase-1-crm-core]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows-package:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+          global-json-file: global.json
+      - name: Restore
+        run: dotnet restore SGC.sln
+      - name: Build and test
+        shell: pwsh
+        run: |
+          dotnet build SGC.sln --configuration Release --no-restore
+          if ($LASTEXITCODE -ne 0) { throw "Build failed." }
+          dotnet test tests/SGC.ApplicationCore.Tests/SGC.ApplicationCore.Tests.csproj --configuration Release --no-build
+          if ($LASTEXITCODE -ne 0) { throw "Tests failed." }
+      - name: Validate PowerShell scripts
+        shell: pwsh
+        run: ./eng/Test-DeploymentScripts.ps1
+      - name: Publish self-contained win-x64
+        shell: pwsh
+        run: ./eng/Publish-Windows.ps1
+      - name: Install Inno Setup compiler
+        run: choco install innosetup --yes --no-progress
+      - name: Compile Individual and Enterprise installers
+        shell: pwsh
+        run: |
+          $compiler = "$env:ProgramFiles(x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $compiler)) { throw "Inno Setup compiler was not installed." }
+          & $compiler installer/WebAppSGC-Individual.iss
+          if ($LASTEXITCODE -ne 0) { throw "Individual installer compilation failed." }
+          & $compiler installer/WebAppSGC-Empresarial.iss
+          if ($LASTEXITCODE -ne 0) { throw "Enterprise installer compilation failed." }
+      - name: Upload Windows installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: WebAppSGC-Windows-Installers
+          path: artifacts/installer/*.exe
+          if-no-files-found: error
