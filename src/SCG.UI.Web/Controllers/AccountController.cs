@@ -15,6 +15,7 @@ using Microsoft.Extensions.Options;
 using SCG.UI.Web.Models;
 using SCG.UI.Web.Models.AccountViewModels;
 using SCG.UI.Web.Services;
+using SCG.UI.Web.Authorization;
 
 namespace SCG.UI.Web.Controllers
 {
@@ -23,6 +24,7 @@ namespace SCG.UI.Web.Controllers
     public class AccountController : Controller
     {
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly RoleManager<IdentityRole> _roleManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly IEmailSender _emailSender;
         private readonly ILogger _logger;
@@ -30,12 +32,14 @@ namespace SCG.UI.Web.Controllers
 
         public AccountController(
             UserManager<ApplicationUser> userManager,
+            RoleManager<IdentityRole> roleManager,
             SignInManager<ApplicationUser> signInManager,
             IEmailSender emailSender,
             ILogger<AccountController> logger,
             IWebHostEnvironment environment)
         {
             _userManager = userManager;
+            _roleManager = roleManager;
             _signInManager = signInManager;
             _emailSender = emailSender;
             _logger = logger;
@@ -232,8 +236,15 @@ namespace SCG.UI.Web.Controllers
                 var result = await _userManager.CreateAsync(user, model.Password);
                 if (result.Succeeded)
                 {
-                    _logger.LogInformation("User created a new account with password.");
+                    var roleResult = await AssignDevelopmentRoleAsync(user);
+                    if (!roleResult.Succeeded)
+                    {
+                        await _userManager.DeleteAsync(user);
+                        AddErrors(roleResult);
+                        return View(model);
+                    }
 
+                    _logger.LogInformation("Development user created and assigned a role.");
                     var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
                     var callbackUrl = Url.EmailConfirmationLink(user.Id, code, Request.Scheme);
                     await _emailSender.SendEmailConfirmationAsync(model.Email, callbackUrl);
@@ -326,8 +337,15 @@ namespace SCG.UI.Web.Controllers
                     result = await _userManager.AddLoginAsync(user, info);
                     if (result.Succeeded)
                     {
+                        var roleResult = await AssignDevelopmentRoleAsync(user);
+                        if (!roleResult.Succeeded)
+                        {
+                            await _userManager.DeleteAsync(user);
+                            AddErrors(roleResult);
+                            return View(nameof(ExternalLogin), model);
+                        }
                         await _signInManager.SignInAsync(user, isPersistent: false);
-                        _logger.LogInformation("User created an account using {Name} provider.", info.LoginProvider);
+                        _logger.LogInformation("Development user created with {Name} provider and assigned a role.", info.LoginProvider);
                         return RedirectToLocal(returnUrl);
                     }
                 }
@@ -447,6 +465,20 @@ namespace SCG.UI.Web.Controllers
         }
 
         #region Helpers
+
+        private async Task<IdentityResult> AssignDevelopmentRoleAsync(ApplicationUser user)
+        {
+            foreach (var roleName in RoleNames.All)
+            {
+                if (await _roleManager.RoleExistsAsync(roleName)) continue;
+                var createRole = await _roleManager.CreateAsync(new IdentityRole(roleName));
+                if (!createRole.Succeeded) return createRole;
+            }
+
+            var administrators = await _userManager.GetUsersInRoleAsync(RoleNames.Admin);
+            var roleForNewUser = administrators.Count == 0 ? RoleNames.Admin : RoleNames.Commercial;
+            return await _userManager.AddToRoleAsync(user, roleForNewUser);
+        }
 
         private void AddErrors(IdentityResult result)
         {
