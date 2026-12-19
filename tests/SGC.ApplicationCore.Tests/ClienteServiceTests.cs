@@ -101,9 +101,10 @@ namespace SGC.ApplicationCore.Tests
         public Cliente LastUpdated { get; private set; }
         public Cliente LastRemoved { get; private set; }
 
-        public void Adicionar(Cliente entity)
+        public Cliente Adicionar(Cliente entity)
         {
             Clientes.Add(entity);
+            return entity;
         }
 
         public void Atualizar(Cliente entity)
