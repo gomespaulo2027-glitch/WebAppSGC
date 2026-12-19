@@ -25,8 +25,8 @@ jobs:
         run: |
           dotnet build SGC.sln --configuration Release --no-restore
           if ($LASTEXITCODE -ne 0) { throw "Build failed." }
-          dotnet test tests/SGC.ApplicationCore.Tests/SGC.ApplicationCore.Tests.csproj --configuration Release --no-build
-          if ($LASTEXITCODE -ne 0) { throw "Tests failed." }
+          dotnet test tests/SGC.ApplicationCore.Tests/SGC.ApplicationCore.Tests.csproj --configuration Release
+          if ($LASTEXITCODE -ne 0) { throw "Application tests failed." }
       - name: Validate PowerShell scripts
         shell: pwsh
         run: ./eng/Test-DeploymentScripts.ps1

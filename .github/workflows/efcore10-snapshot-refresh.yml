@@ -5,10 +5,13 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: efcore10-identity-snapshot
+  cancel-in-progress: false
 jobs:
   regenerate:
     runs-on: windows-2022
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - name: Checkout modernization branch
         uses: actions/checkout@v4
@@ -27,16 +30,21 @@ jobs:
       - name: Generate migration and snapshot using EF tooling
         shell: pwsh
         run: |
-          dotnet ef migrations add EfCore10IdentityModelRefresh --project src/SCG.UI.Web/SCG.UI.Web.csproj --startup-project src/SCG.UI.Web/SCG.UI.Web.csproj --context ApplicationDbContext --output-dir Data/Migrations
-          if ($LASTEXITCODE -ne 0) { throw "EF Core 10 migration generation failed." }
+          $existing = Get-ChildItem "src/SCG.UI.Web/Data/Migrations" -Filter "*_EfCore10IdentityModelRefresh.cs" -ErrorAction SilentlyContinue
+          if (-not $existing) {
+            dotnet ef migrations add EfCore10IdentityModelRefresh --project src/SCG.UI.Web/SCG.UI.Web.csproj --startup-project src/SCG.UI.Web/SCG.UI.Web.csproj --context ApplicationDbContext --output-dir Data/Migrations
+            if ($LASTEXITCODE -ne 0) { throw "EF Core 10 migration generation failed." }
+          } else {
+            Write-Host "EF Core 10 migration already exists; validating the checked-in snapshot."
+          }
           dotnet ef migrations has-pending-model-changes --project src/SCG.UI.Web/SCG.UI.Web.csproj --startup-project src/SCG.UI.Web/SCG.UI.Web.csproj --context ApplicationDbContext
-          if ($LASTEXITCODE -ne 0) { throw "Identity model still has pending changes after regeneration." }
+          if ($LASTEXITCODE -ne 0) { throw "Identity model still has pending changes after snapshot generation." }
       - name: Build and run application tests
         shell: pwsh
         run: |
           dotnet build SGC.sln --configuration Release --no-restore
           if ($LASTEXITCODE -ne 0) { throw "Build failed." }
-          dotnet test tests/SGC.ApplicationCore.Tests/SGC.ApplicationCore.Tests.csproj --configuration Release --no-build
+          dotnet test tests/SGC.ApplicationCore.Tests/SGC.ApplicationCore.Tests.csproj --configuration Release
           if ($LASTEXITCODE -ne 0) { throw "Application tests failed." }
       - name: Commit generated EF artifacts
         shell: pwsh
