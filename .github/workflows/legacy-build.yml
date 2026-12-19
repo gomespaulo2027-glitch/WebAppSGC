@@ -1,4 +1,4 @@
-name: Legacy .NET build baseline
+name: Legacy .NET build and characterization tests
 
 on:
   push:
@@ -15,19 +15,19 @@ permissions:
   contents: read
 
 jobs:
-  build:
-    name: Restore and build legacy solution
+  build-and-test:
+    name: Restore, build and test
     runs-on: windows-2022
-    timeout-minutes: 20
+    timeout-minutes: 25
 
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Install pinned .NET SDK
+      - name: Install .NET 10 LTS SDK
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 11.0.101
+          dotnet-version: 10.0.x
           global-json-file: global.json
 
       - name: Verify selected SDK
@@ -38,5 +38,8 @@ jobs:
       - name: Restore solution
         run: dotnet restore SGC.sln
 
-      - name: Build solution
+      - name: Build legacy solution
         run: dotnet build SGC.sln --configuration Release --no-restore
+
+      - name: Run application core characterization tests
+        run: dotnet test tests/SGC.ApplicationCore.Tests/SGC.ApplicationCore.Tests.csproj --configuration Release --logger "console;verbosity=normal"
