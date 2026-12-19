@@ -1,0 +1,30 @@
+name: Container build validation
+
+on:
+  push:
+    branches:
+      - modernization/phase-1-crm-core
+    paths:
+      - 'Dockerfile'
+      - 'src/**'
+      - 'SGC.sln'
+      - 'global.json'
+      - '.github/workflows/container-build.yml'
+  pull_request:
+    branches:
+      - modernization/phase-1-crm-core
+    paths:
+      - 'Dockerfile'
+      - 'src/**'
+      - 'SGC.sln'
+      - 'global.json'
+      - '.github/workflows/container-build.yml'
+
+jobs:
+  build-container:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Build Docker image
+        run: docker build --pull --tag webappsgc:ci .
