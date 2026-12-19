@@ -1,27 +1,27 @@
 # Fase 3 — migração do ApplicationCore para .NET 10
 
 **Branch:** `modernization/phase-1-crm-core`  
-**Escopo desta entrega:** apenas `src/SGC.ApplicationCore/SGC.ApplicationCore.csproj`.
+**Escopo:** `src/SGC.ApplicationCore/SGC.ApplicationCore.csproj` e a compatibilidade entre projetos.
 
 ## Alteração
 
-- O projeto `SGC.ApplicationCore` passou de `netcoreapp2.0` para `net10.0`.
-- Nullable e implicit usings permanecem desativados para evitar alterações implícitas no código legado durante esta primeira migração.
-- Não foram alterados contratos de domínio, repositórios, entidades ou regras de negócio.
+- O `SGC.ApplicationCore` passou a compilar para `netstandard2.0` e `net10.0` (`TargetFrameworks`).
+- `netstandard2.0` mantém a referência compatível com os consumidores ainda em `netcoreapp2.0` durante a migração faseada.
+- `net10.0` é utilizado pelos testes automatizados e prepara a camada para os projetos modernos.
+- Nullable e implicit usings permanecem desactivados para evitar alterações implícitas no código legado.
+- Não foram alterados contratos, entidades, repositórios ou regras de negócio.
 
 ## Limites preservados
 
-- `SGC.Infrastructure` e `SCG.UI.Web` continuam em `netcoreapp2.0` nesta etapa.
-- Entity Framework Core e SQL Server não foram atualizados nem substituídos.
-- Nenhuma migration de base de dados foi criada ou executada.
+- `SGC.Infrastructure` e `SCG.UI.Web` continuam temporariamente em `netcoreapp2.0` até às respectivas fases de migração.
+- Entity Framework Core e SQL Server ainda não foram actualizados nesta fase.
+- Nenhuma migration foi criada, removida ou executada e nenhuma base de dados foi alterada.
 - A branch `master` não foi modificada.
 
-## Validação obrigatória
+## Validação
 
-O commit deve passar pelo pipeline completo: restore da solução, build da solução e execução de `SGC.ApplicationCore.Tests` em .NET 10. A referência do projeto de testes já usa `net10.0`.
-
-Esta alteração isolada não demonstra ainda compatibilidade de runtime da aplicação Web nem da infraestrutura EF Core. Se o CI falhar, corrigir o problema antes de atualizar o próximo projeto.
+O primeiro CI da migração exclusivamente para `net10.0` falhou durante o restore (`NU1201`), porque Infrastructure e Web ainda apontavam para `netcoreapp2.0`. A multi-targeting acima corrige essa incompatibilidade estrutural. O commit só será considerado validado depois de restore, build e testes passarem no pipeline.
 
 ## Próxima etapa condicionada
 
-Depois do CI verde, atualizar `SGC.Infrastructure` e as dependências EF Core/SQL Server para versões compatíveis com .NET 10, preservando o fornecedor e testando o modelo e as migrations existentes. A aplicação Web permanece no legado até a infraestrutura estar estabilizada.
+Com o CI verde, actualizar `SGC.Infrastructure` e EF Core/SQL Server de forma compatível com .NET 10, preservando o provider SQL Server e as migrations existentes. Não aplicar migrations em bases de dados reais durante a modernização.
