@@ -22,13 +22,16 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Install legacy .NET SDK
+      - name: Install pinned .NET SDK
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 2.1.818
+          dotnet-version: 11.0.101
+          global-json-file: global.json
 
-      - name: Show SDK information
-        run: dotnet --info
+      - name: Verify selected SDK
+        run: |
+          dotnet --version
+          dotnet --info
 
       - name: Restore solution
         run: dotnet restore SGC.sln
