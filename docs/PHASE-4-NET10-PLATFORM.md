@@ -7,21 +7,28 @@
 - `SCG.UI.Web` passa a `net10.0`; o metapacote antigo `Microsoft.AspNetCore.All` e as ferramentas de scaffolding 2.0 foram removidos.
 - O host foi actualizado para o modelo moderno `WebApplication`, com routing, autenticação, autorização, redireccionamento HTTPS e HSTS fora de Development.
 - O login conta falhas para lockout; política inicial: 5 falhas e 15 minutos. A política de palavra-passe exige 10 caracteres, maiúsculas, minúsculas, número e carácter não alfanumérico.
-- A dependência transitiva `System.Security.Cryptography.Pkcs` foi fixada em 9.0.21 para evitar as versões afectadas pelos avisos de segurança identificados no restore.
+- A dependência transitiva `System.Security.Cryptography.Pkcs` foi fixada em 9.0.21 para evitar versões afectadas pelos avisos de segurança identificados no restore.
 - O arranque deixa de inserir automaticamente clientes/contactos fictícios do antigo `DbInitializer`.
 - Foram adicionados testes HTTP com `WebApplicationFactory` para confirmar que dashboard e registos de clientes exigem autenticação e que a página de login permanece pública.
+- Foi criado um teste isolado com SQL Server 2022 para executar as duas cadeias históricas de migrations.
 
 ## Preservação da base de dados
 
 - Mantidos os ficheiros e identificadores das migrations históricas de `ClienteContext` e `ApplicationDbContext`.
 - Mantido SQL Server; não foi alterado o provider.
-- Nenhuma migration foi aplicada, criada ou removida nesta etapa.
-- Nenhuma base de dados foi criada, alterada ou apagada.
-- A cadeia LocalDB continua a ser apenas configuração de desenvolvimento; ainda não representa a configuração de produção nem o modo multi-computador.
+- Nenhuma migration foi aplicada a dados de utilizadores, criada para produção ou removida nesta etapa.
+- Nenhuma base de dados de utilizador foi criada, alterada ou apagada.
+- O teste SQL Server usa uma base descartável e não contém dados de clientes reais.
 
-## Bloqueios conhecidos antes de produção
+## Resultado da validação SQL Server
 
-1. A migration e o snapshot gerados por EF Core 2.0.2 precisam de validação contra SQL Server real, incluindo aplicação numa base vazia e upgrade de uma cópia da base antiga. Não gerar uma migration de baseline nem alterar `__EFMigrationsHistory` sem ensaio e backup restaurável.
+O primeiro ensaio revelou `PendingModelChangesWarning` no `ApplicationDbContext`: o modelo Identity actual difere do snapshot histórico de EF Core 2.0.2. O teste foi ajustado para suprimir esse aviso apenas na base descartável, de modo a testar separadamente se as operações das migrations antigas ainda podem ser executadas. O teste regista o drift do Identity e mantém uma asserção explícita para que o aviso não desapareça inadvertidamente.
+
+**Bloqueio de produção:** a supressão existe exclusivamente no teste. Não suprimir o aviso na aplicação nem aplicar migrations em clientes. Antes de uma actualização real, comparar o modelo Identity actual, o snapshot e o esquema de uma cópia da base antiga; gerar e rever uma migration incremental apenas para as diferenças confirmadas. O modelo CRM também é medido e reportado no teste.
+
+## Outros bloqueios antes de produção
+
+1. Testar upgrade de uma cópia real da base legada, além da aplicação numa base vazia.
 2. O registo público ainda existe. Não distribuir em produção até implementar onboarding seguro do primeiro administrador e gestão de utilizadores por administrador.
 3. A revisão de lockout é uma mitigação inicial; ainda faltam rate limiting por conta/origem, revisão de cookies/headers e testes de autorização por perfil.
 4. Os dois DbContexts continuam separados, embora actualmente usem a mesma `DefaultConnection`; backup/restauro deve abranger a base configurada.
@@ -30,4 +37,4 @@
 
 ## Validação necessária
 
-O CI executa restore, build da solução, testes unitários de ApplicationCore e testes HTTP de autenticação. Estes testes HTTP não substituem integração com SQL Server, teste de upgrade de uma cópia de dados, revisão de segurança dinâmica nem ensaio dos instaladores.
+O CI executa restore, build da solução, testes unitários de ApplicationCore e testes HTTP de autenticação. O workflow SQL Server valida a execução das migrations históricas numa base descartável. Estes testes não substituem upgrade de uma cópia de produção, revisão de segurança dinâmica nem ensaio dos instaladores.
