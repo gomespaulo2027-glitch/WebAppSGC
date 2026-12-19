@@ -11,7 +11,7 @@
 </div>
 
 <section class="crm-section">
-    <form asp-controller="Clientes" asp-action="Index" method="get" class="crm-search-form">
+    <form asp-controller="Clientes" asp-action="Index" method="get" class="crm-search-form" role="search" aria-label="Pesquisar clientes">
         <div class="form-group">
             <label for="pesquisa">Pesquisar por nome</label>
             <input id="pesquisa" name="pesquisa" value="@Model.Pesquisa" class="form-control" type="search" maxlength="200" />
@@ -19,29 +19,34 @@
         <button type="submit" class="btn btn-primary">Pesquisar</button>
         @if (!string.IsNullOrWhiteSpace(Model.Pesquisa))
         {
-            <a asp-controller="Clientes" asp-action="Index" class="btn btn-default">Limpar</a>
+            <a asp-controller="Clientes" asp-action="Index" class="btn btn-default">Limpar pesquisa</a>
         }
     </form>
 
     @if (Model.Clientes.Count == 0)
     {
-        <div class="crm-empty-state" role="status">
-            <h2>Nenhum cliente encontrado</h2>
-            <p>Altere o termo de pesquisa ou consulte novamente a carteira completa.</p>
+        <div class="crm-empty-state" role="status" aria-live="polite">
             @if (!string.IsNullOrWhiteSpace(Model.Pesquisa))
             {
-                <a asp-controller="Clientes" asp-action="Index" class="btn btn-default">Ver todos os clientes</a>
+                <h2>Nenhum resultado encontrado</h2>
+                <p>Não encontrámos clientes com o nome «@Model.Pesquisa». Verifique a escrita ou limpe a pesquisa para consultar todos os registos.</p>
+                <a asp-controller="Clientes" asp-action="Index" class="btn btn-default">Limpar pesquisa</a>
+            }
+            else
+            {
+                <h2>Ainda não existem clientes registados</h2>
+                <p>Quando existirem registos nesta instalação, serão apresentados nesta lista.</p>
             }
         </div>
     }
     else
     {
-        <div class="crm-table-wrap">
+        <div class="crm-table-wrap" role="region" aria-label="Tabela de clientes; deslize horizontalmente para ver todas as colunas" tabindex="0">
             <table class="table crm-table">
                 <caption class="sr-only">Lista de clientes registados</caption>
                 <thead>
                     <tr>
-                        <th scope="col">Código</th>
+                        <th scope="col">Código interno</th>
                         <th scope="col">Nome do cliente</th>
                         <th scope="col"><span class="sr-only">Acções</span></th>
                     </tr>
@@ -60,6 +65,8 @@
                 </tbody>
             </table>
         </div>
-        <p class="crm-results-count">@Model.Clientes.Count registo(s) apresentado(s).</p>
+        <p class="crm-results-count" role="status" aria-live="polite" aria-atomic="true">
+            @Model.Clientes.Count @(Model.Clientes.Count == 1 ? "registo apresentado." : "registos apresentados.")
+        </p>
     }
 </section>

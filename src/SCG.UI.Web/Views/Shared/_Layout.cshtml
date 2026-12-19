@@ -2,7 +2,7 @@
     var activeController = ViewContext.RouteData.Values["controller"]?.ToString();
 }
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-AO">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -35,9 +35,9 @@
     <div class="crm-shell">
         @if (User.Identity.IsAuthenticated)
         {
-            <aside class="crm-sidebar" aria-label="Navegação principal">
+            <aside class="crm-sidebar" aria-label="Área de navegação">
                 <p class="crm-nav-label">MENU PRINCIPAL</p>
-                <nav>
+                <nav aria-label="Navegação principal">
                     <a asp-controller="Home" asp-action="Index" class="crm-nav-link @(activeController == "Home" ? "is-active" : "")" aria-current="@(activeController == "Home" ? "page" : null)">Visão geral</a>
                     <a asp-controller="Clientes" asp-action="Index" class="crm-nav-link @(activeController == "Clientes" ? "is-active" : "")" aria-current="@(activeController == "Clientes" ? "page" : null)">Clientes</a>
                 </nav>

@@ -9,7 +9,7 @@
     --crm-surface: #ffffff;
     --crm-muted: #617184;
     --crm-line: #dce3eb;
-    --crm-focus: #d5ad62;
+    --crm-focus: #1d3b5b;
 }
 
 body.crm-body {
@@ -90,6 +90,7 @@ body.crm-body {
 
 .crm-main {
     max-width: 1500px;
+    min-width: 0;
     padding: clamp(24px, 3.5vw, 44px) clamp(18px, 4vw, 52px) 28px;
 }
 
@@ -173,7 +174,14 @@ body.crm-body {
 
 .crm-search-form .form-control:focus {
     border-color: var(--crm-focus);
-    box-shadow: 0 0 0 3px rgba(198, 161, 91, .2);
+    box-shadow: 0 0 0 3px rgba(29, 59, 91, .16);
+}
+
+.crm-table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
 }
 
 .crm-table > thead > tr > th {
@@ -184,9 +192,13 @@ body.crm-body {
 
 .crm-table > tbody > tr > td {
     color: #26384b;
+    overflow-wrap: anywhere;
 }
 
 .crm-table-action a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
     color: #234e73;
     text-decoration: underline;
     text-underline-offset: 3px;
@@ -197,7 +209,7 @@ body.crm-body {
 }
 
 .btn {
-    min-height: 42px;
+    min-height: 44px;
     padding: 9px 16px;
     border-radius: 8px;
     transition: background-color 160ms ease, border-color 160ms ease;
@@ -226,9 +238,15 @@ a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
-textarea:focus-visible {
-    outline: 3px solid rgba(198, 161, 91, .72);
+textarea:focus-visible,
+.crm-table-wrap:focus-visible {
+    outline: 3px solid var(--crm-focus);
     outline-offset: 3px;
+}
+
+.crm-sidebar .crm-nav-link:focus-visible,
+.crm-topbar .crm-brand:focus-visible {
+    outline-color: #fff;
 }
 
 .crm-footer {
@@ -260,7 +278,7 @@ textarea:focus-visible {
     }
 
     .crm-nav-link {
-        min-height: 42px;
+        min-height: 44px;
         padding: 10px 13px;
     }
 
@@ -298,5 +316,20 @@ textarea:focus-visible {
     .crm-action-link,
     .btn {
         transition: none;
+    }
+}
+
+@media (forced-colors: active) {
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    .crm-table-wrap:focus-visible {
+        outline: 2px solid CanvasText;
+    }
+
+    .crm-nav-link.is-active {
+        border: 1px solid Highlight;
     }
 }
