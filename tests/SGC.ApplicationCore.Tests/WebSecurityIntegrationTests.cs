@@ -43,6 +43,30 @@ namespace SGC.ApplicationCore.Tests
         }
 
         [Fact]
+        public async Task Registration_is_disabled_outside_Development()
+        {
+            using var factory = CreateConfiguredFactory("Production");
+            using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+
+            var response = await client.GetAsync("/Account/Register");
+
+            Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        }
+
+        [Fact]
+        public async Task Production_login_page_does_not_advertise_public_registration()
+        {
+            using var factory = CreateConfiguredFactory("Production");
+            using var client = factory.CreateClient();
+
+            var response = await client.GetAsync("/Account/Login");
+            var html = await response.Content.ReadAsStringAsync();
+
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            Assert.DoesNotContain("Register as a new user?", html);
+        }
+
+        [Fact]
         public async Task Login_page_is_available_without_authentication()
         {
             using var factory = CreateConfiguredFactory();
@@ -53,11 +77,11 @@ namespace SGC.ApplicationCore.Tests
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         }
 
-        private WebApplicationFactory<Program> CreateConfiguredFactory()
+        private WebApplicationFactory<Program> CreateConfiguredFactory(string environment = "Development")
         {
             return _factory.WithWebHostBuilder(builder =>
             {
-                builder.UseEnvironment("Development");
+                builder.UseEnvironment(environment);
                 builder.ConfigureAppConfiguration((context, configuration) =>
                 {
                     configuration.AddInMemoryCollection(new Dictionary<string, string>

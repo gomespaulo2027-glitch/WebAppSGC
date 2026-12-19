@@ -43,7 +43,10 @@
                         <a asp-action="ForgotPassword">Forgot your password?</a>
                     </p>
                     <p>
+@if (ViewData["AllowRegistration"] is bool allowRegistration && allowRegistration)
+                    {
                         <a asp-action="Register" asp-route-returnurl="@ViewData["ReturnUrl"]">Register as a new user?</a>
+                    }
                     </p>
                 </div>
             </form>
