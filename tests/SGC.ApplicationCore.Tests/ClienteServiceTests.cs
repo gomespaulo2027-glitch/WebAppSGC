@@ -100,6 +100,7 @@ namespace SGC.ApplicationCore.Tests
         public void Contar_DeveEncaminharPesquisaAoRepositorio()
         {
             var repository = new InMemoryClienteRepository();
+            repository.Adicionar(new Cliente { ClienteId = 1, Nome = "Ana" });
             var service = new ClienteService(repository);
 
             var result = service.Contar("Ana");
