@@ -1,24 +1,21 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
-
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <UserSecretsId>aspnet-SCG.UI.Web-E02AD0AE-7EB2-43FF-BF57-B17CEE1258C5</UserSecretsId>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
   </PropertyGroup>
-
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.16" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="10.0.16" />
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
   </ItemGroup>
-
   <ItemGroup>
-    <ProjectReference Include="..\SGC.ApplicationCore\SGC.ApplicationCore.csproj" />
-    <ProjectReference Include="..\SGC.Infrastructure\SGC.Infrastructure.csproj" />
+    <ProjectReference Include="..\\SGC.ApplicationCore\\SGC.ApplicationCore.csproj" />
+    <ProjectReference Include="..\\SGC.Infrastructure\\SGC.Infrastructure.csproj" />
   </ItemGroup>
-
 </Project>
