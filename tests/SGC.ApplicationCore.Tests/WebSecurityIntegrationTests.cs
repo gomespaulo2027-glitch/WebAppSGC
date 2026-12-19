@@ -27,7 +27,7 @@ namespace SGC.ApplicationCore.Tests
             var response = await client.GetAsync("/");
 
             Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
-            Assert.StartsWith("/Account/Login", response.Headers.Location?.OriginalString);
+            Assert.Equal("/Account/Login", response.Headers.Location?.AbsolutePath);
         }
 
         [Fact]
@@ -39,7 +39,7 @@ namespace SGC.ApplicationCore.Tests
             var response = await client.GetAsync("/Clientes/Index");
 
             Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
-            Assert.StartsWith("/Account/Login", response.Headers.Location?.OriginalString);
+            Assert.Equal("/Account/Login", response.Headers.Location?.AbsolutePath);
         }
 
         [Fact]
