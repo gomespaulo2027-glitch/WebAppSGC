@@ -11,26 +11,36 @@
 </div>
 
 <section class="crm-section">
-    <form asp-controller="Clientes" asp-action="Index" method="get" class="crm-search-form" role="search" aria-label="Pesquisar clientes">
+    <form asp-controller="Clientes" asp-action="Index" method="get"
+          class="crm-search-form" role="search" aria-label="Pesquisar clientes">
         <div class="form-group">
             <label for="pesquisa">Pesquisar por nome</label>
-            <input id="pesquisa" name="pesquisa" value="@Model.Pesquisa" class="form-control" type="search" maxlength="200" />
+            <input id="pesquisa" name="pesquisa" value="@Model.Pesquisa"
+                   class="form-control" type="search" maxlength="200" />
         </div>
         <button type="submit" class="btn btn-primary">Pesquisar</button>
         @if (!string.IsNullOrWhiteSpace(Model.Pesquisa))
         {
-            <a asp-controller="Clientes" asp-action="Index" class="btn btn-default">Limpar pesquisa</a>
+            <a asp-controller="Clientes" asp-action="Index"
+               class="btn btn-default">Limpar pesquisa</a>
         }
     </form>
 
-    @if (Model.TotalRegistos == 0)
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="crm-empty-state" role="alert">
+            @Html.ValidationSummary(false, "", new { @class = "text-danger" })
+        </div>
+    }
+    else if (Model.Clientes.Count == 0)
     {
         <div class="crm-empty-state" role="status" aria-live="polite">
             @if (!string.IsNullOrWhiteSpace(Model.Pesquisa))
             {
                 <h2>Nenhum resultado encontrado</h2>
-                <p>Não encontrámos clientes com o nome «@Model.Pesquisa». Verifique a escrita ou limpe a pesquisa para consultar todos os registos.</p>
-                <a asp-controller="Clientes" asp-action="Index" class="btn btn-default">Limpar pesquisa</a>
+                <p>Não encontrámos clientes com o nome “@Model.Pesquisa”. Verifique a escrita ou limpe a pesquisa para consultar todos os registos.</p>
+                <a asp-controller="Clientes" asp-action="Index"
+                   class="btn btn-default">Limpar pesquisa</a>
             }
             else
             {
@@ -41,7 +51,9 @@
     }
     else
     {
-        <div class="crm-table-wrap" role="region" aria-label="Tabela de clientes; deslize horizontalmente para ver todas as colunas" tabindex="0">
+        <div class="crm-table-wrap" role="region"
+             aria-label="Tabela de clientes; deslize horizontalmente para ver todas as colunas"
+             tabindex="0">
             <table class="table crm-table">
                 <caption class="sr-only">Lista de clientes registados</caption>
                 <thead>
@@ -58,7 +70,8 @@
                             <td>@cliente.Id</td>
                             <td>@cliente.Nome</td>
                             <td class="crm-table-action">
-                                <a asp-controller="Clientes" asp-action="Detalhes" asp-route-id="@cliente.Id">Consultar ficha</a>
+                                <a asp-controller="Clientes" asp-action="Detalhes"
+                                   asp-route-id="@cliente.Id">Consultar ficha</a>
                             </td>
                         </tr>
                     }
@@ -67,8 +80,7 @@
         </div>
 
         <p class="crm-results-count" role="status" aria-live="polite" aria-atomic="true">
-            @Model.TotalRegistos @(Model.TotalRegistos == 1 ? "registo encontrado." : "registos encontrados.")
-            Página @Model.PaginaAtual de @Model.TotalPaginas.
+            @Model.TotalRegistros @(Model.TotalRegistros == 1 ? "registo encontrado." : "registos encontrados.")
         </p>
 
         @if (Model.TotalPaginas > 1)
@@ -77,20 +89,17 @@
                 @if (Model.PaginaAtual > 1)
                 {
                     <a class="btn btn-default"
-                       asp-controller="Clientes"
-                       asp-action="Index"
+                       asp-controller="Clientes" asp-action="Index"
                        asp-route-pesquisa="@Model.Pesquisa"
-                       asp-route-pagina="@(Model.PaginaAtual - 1)"
-                       rel="prev">Anterior</a>
+                       asp-route-pagina="@(Model.PaginaAtual - 1)">Anterior</a>
                 }
+                <span aria-current="page">Página @Model.PaginaAtual de @Model.TotalPaginas</span>
                 @if (Model.PaginaAtual < Model.TotalPaginas)
                 {
                     <a class="btn btn-default"
-                       asp-controller="Clientes"
-                       asp-action="Index"
+                       asp-controller="Clientes" asp-action="Index"
                        asp-route-pesquisa="@Model.Pesquisa"
-                       asp-route-pagina="@(Model.PaginaAtual + 1)"
-                       rel="next">Seguinte</a>
+                       asp-route-pagina="@(Model.PaginaAtual + 1)">Seguinte</a>
                 }
             </nav>
         }

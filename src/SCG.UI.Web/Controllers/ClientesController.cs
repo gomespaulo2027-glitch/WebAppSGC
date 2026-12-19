@@ -10,8 +10,8 @@ namespace SCG.UI.Web.Controllers
     [Authorize(Policy = AuthorizationPolicies.ClientsRead)]
     public class ClientesController : Controller
     {
-        private const int PageSize = 20;
-        private const int MaxSearchLength = 200;
+        private const int TamanhoPagina = 20;
+        private const int TamanhoMaximoPesquisa = 200;
 
         private readonly IClienteService _clienteService;
 
@@ -21,42 +21,49 @@ namespace SCG.UI.Web.Controllers
         }
 
         [HttpGet]
-        public IActionResult Index([FromQuery] string pesquisa, [FromQuery] int pagina = 1)
+        public IActionResult Index(string pesquisa, int pagina = 1)
         {
-            if (pesquisa != null && pesquisa.Length > MaxSearchLength)
+            pesquisa = pesquisa?.Trim();
+
+            if (pesquisa?.Length > TamanhoMaximoPesquisa)
             {
                 ModelState.AddModelError(
                     nameof(pesquisa),
-                    "A pesquisa não pode ultrapassar 200 caracteres.");
-                return BadRequest(ModelState);
+                    $"A pesquisa não pode exceder {TamanhoMaximoPesquisa} caracteres.");
+
+                return View(new ClientesIndexViewModel
+                {
+                    Pesquisa = pesquisa,
+                    PaginaAtual = 1,
+                    TotalPaginas = 0,
+                    TotalRegistros = 0
+                });
             }
 
-            pesquisa = string.IsNullOrWhiteSpace(pesquisa) ? null : pesquisa.Trim();
-
-            var totalRegistos = _clienteService.Contar(pesquisa);
-            var totalPaginas = totalRegistos == 0
+            var totalRegistros = _clienteService.Contar(pesquisa);
+            var totalPaginas = (int)System.Math.Ceiling(totalRegistros / (double)TamanhoPagina);
+            var paginaAtual = totalPaginas == 0
                 ? 1
-                : (int)System.Math.Ceiling(totalRegistos / (double)PageSize);
-
-            pagina = pagina < 1 ? 1 : pagina;
-            pagina = pagina > totalPaginas ? totalPaginas : pagina;
+                : System.Math.Clamp(pagina, 1, totalPaginas);
 
             var clientes = _clienteService.ObterPagina(
                 pesquisa,
-                (pagina - 1) * PageSize,
-                PageSize);
+                (paginaAtual - 1) * TamanhoPagina,
+                TamanhoPagina);
 
             var model = new ClientesIndexViewModel
             {
                 Pesquisa = pesquisa,
-                TotalRegistos = totalRegistos,
-                PaginaAtual = pagina,
-                TotalPaginas = totalPaginas,
-                Clientes = clientes.Select(cliente => new ClienteListItemViewModel
-                {
-                    Id = cliente.ClienteId,
-                    Nome = cliente.Nome
-                }).ToList()
+                Clientes = clientes
+                    .Select(cliente => new ClienteListItemViewModel
+                    {
+                        Id = cliente.ClienteId,
+                        Nome = cliente.Nome
+                    })
+                    .ToList(),
+                TotalRegistros = totalRegistros,
+                PaginaAtual = paginaAtual,
+                TotalPaginas = totalPaginas
             };
 
             return View(model);
