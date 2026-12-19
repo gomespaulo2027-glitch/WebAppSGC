@@ -250,7 +250,7 @@ textarea:focus-visible,
 }
 
 .crm-footer {
-    color: #6d7b8b;
+    color: var(--crm-muted);
 }
 
 ::selection {
