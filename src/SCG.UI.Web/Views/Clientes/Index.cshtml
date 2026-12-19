@@ -1,0 +1,65 @@
+@model SCG.UI.Web.Models.ClientesIndexViewModel
+@{
+    ViewData["Title"] = "Clientes";
+}
+
+<div class="crm-page-heading">
+    <div>
+        <h1>Clientes</h1>
+        <p class="crm-muted">Consulte e localize os registos existentes.</p>
+    </div>
+</div>
+
+<section class="crm-section">
+    <form asp-controller="Clientes" asp-action="Index" method="get" class="crm-search-form">
+        <div class="form-group">
+            <label for="pesquisa">Pesquisar por nome</label>
+            <input id="pesquisa" name="pesquisa" value="@Model.Pesquisa" class="form-control" type="search" maxlength="200" />
+        </div>
+        <button type="submit" class="btn btn-primary">Pesquisar</button>
+        @if (!string.IsNullOrWhiteSpace(Model.Pesquisa))
+        {
+            <a asp-controller="Clientes" asp-action="Index" class="btn btn-default">Limpar</a>
+        }
+    </form>
+
+    @if (Model.Clientes.Count == 0)
+    {
+        <div class="crm-empty-state" role="status">
+            <h2>Nenhum cliente encontrado</h2>
+            <p>Altere o termo de pesquisa ou consulte novamente a carteira completa.</p>
+            @if (!string.IsNullOrWhiteSpace(Model.Pesquisa))
+            {
+                <a asp-controller="Clientes" asp-action="Index" class="btn btn-default">Ver todos os clientes</a>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="crm-table-wrap">
+            <table class="table crm-table">
+                <caption class="sr-only">Lista de clientes registados</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Código</th>
+                        <th scope="col">Nome do cliente</th>
+                        <th scope="col"><span class="sr-only">Acções</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var cliente in Model.Clientes)
+                    {
+                        <tr>
+                            <td>@cliente.Id</td>
+                            <td>@cliente.Nome</td>
+                            <td class="crm-table-action">
+                                <a asp-controller="Clientes" asp-action="Detalhes" asp-route-id="@cliente.Id">Consultar ficha</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="crm-results-count">@Model.Clientes.Count registo(s) apresentado(s).</p>
+    }
+</section>

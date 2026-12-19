@@ -1,0 +1,22 @@
+@model SCG.UI.Web.Models.ClienteDetailsViewModel
+@{
+    ViewData["Title"] = "Ficha do cliente";
+}
+
+<div class="crm-page-heading">
+    <div>
+        <h1>Ficha do cliente</h1>
+        <p class="crm-muted">Registo de referência #@Model.Id</p>
+    </div>
+    <a asp-controller="Clientes" asp-action="Index" class="btn btn-default">Voltar à lista</a>
+</div>
+
+<section class="crm-section">
+    <dl class="crm-details-list">
+        <dt>Nome</dt>
+        <dd>@Model.Nome</dd>
+        <dt>Código interno</dt>
+        <dd>@Model.Id</dd>
+    </dl>
+    <p class="crm-notice">Esta ficha apresenta apenas os campos que o modelo legado disponibiliza com segurança. NIF angolano, contactos e localização ainda exigem adaptação do modelo de dados e migração validada.</p>
+</section>

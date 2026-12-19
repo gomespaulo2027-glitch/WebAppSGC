@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -12,6 +12,10 @@ using SCG.UI.Web.Data;
 using SCG.UI.Web.Models;
 using SCG.UI.Web.Services;
 using SGC.Infrastructure.Data;
+using SGC.ApplicationCore.Interfaces.Repository;
+using SGC.ApplicationCore.Interfaces.Services;
+using SGC.ApplicationCore.Services;
+using SGC.Infrastructure.Repository;
 
 namespace SCG.UI.Web
 {
@@ -24,7 +28,6 @@ namespace SCG.UI.Web
 
         public IConfiguration Configuration { get; }
 
-        // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddDbContext<ApplicationDbContext>(options =>
@@ -37,13 +40,13 @@ namespace SCG.UI.Web
             services.AddDbContext<ClienteContext>(options =>
                 options.UseSqlServer(Configuration.GetConnectionString("DefaultConnection")));
 
-            // Add application services.
-            services.AddTransient<IEmailSender, EmailSender>();
+            services.AddScoped<IClienteRepository, ClienteRepository>();
+            services.AddScoped<IClienteService, ClienteService>();
 
+            services.AddTransient<IEmailSender, EmailSender>();
             services.AddMvc();
         }
 
-        // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
         public void Configure(IApplicationBuilder app, IHostingEnvironment env)
         {
             if (env.IsDevelopment())
@@ -58,7 +61,6 @@ namespace SCG.UI.Web
             }
 
             app.UseStaticFiles();
-
             app.UseAuthentication();
 
             app.UseMvc(routes =>
