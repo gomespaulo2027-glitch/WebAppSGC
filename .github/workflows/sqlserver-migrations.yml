@@ -1,0 +1,43 @@
+name: SQL Server migration integration
+
+on:
+  push:
+    branches: [modernization/phase-1-crm-core]
+  pull_request:
+    branches: [modernization/phase-1-crm-core]
+  workflow_dispatch:
+
+jobs:
+  sqlserver-migrations:
+    runs-on: ubuntu-latest
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_PID: Express
+          MSSQL_SA_PASSWORD: "TestOnly_Passw0rd!2026"
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P 'TestOnly_Passw0rd!2026' -C -Q 'SELECT 1' || exit 1"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 20
+          --health-start-period 30s
+    env:
+      SGC_TEST_SQLSERVER: "Server=localhost,1433;Database=WebAppSGC_MigrationTests;User Id=sa;Password=TestOnly_Passw0rd!2026;TrustServerCertificate=True;Encrypt=False;Connection Timeout=30;"
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Install .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+          global-json-file: global.json
+      - name: Verify SDK
+        run: dotnet --version
+      - name: Restore integration tests
+        run: dotnet restore tests/SGC.Infrastructure.Integration.Tests/SGC.Infrastructure.Integration.Tests.csproj
+      - name: Apply and verify historical migrations on SQL Server
+        run: dotnet test tests/SGC.Infrastructure.Integration.Tests/SGC.Infrastructure.Integration.Tests.csproj --configuration Release --logger "console;verbosity=normal"
