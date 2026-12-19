@@ -1,8 +1,7 @@
-﻿using SGC.ApplicationCore.Entity;
+using SGC.ApplicationCore.Entity;
 using System;
 using System.Collections.Generic;
 using System.Linq.Expressions;
-using System.Text;
 
 namespace SGC.ApplicationCore.Interfaces.Services
 {
@@ -14,5 +13,7 @@ namespace SGC.ApplicationCore.Interfaces.Services
         Cliente ObterPorId(int id);
         IEnumerable<Cliente> Buscar(Expression<Func<Cliente, bool>> predicado);
         void Remover(Cliente entity);
+        IList<Cliente> ObterPagina(string pesquisa, int skip, int take);
+        int Contar(string pesquisa);
     }
 }

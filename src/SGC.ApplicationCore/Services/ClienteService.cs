@@ -1,16 +1,14 @@
-﻿using SGC.ApplicationCore.Entity;
+using SGC.ApplicationCore.Entity;
 using SGC.ApplicationCore.Interfaces.Repository;
 using SGC.ApplicationCore.Interfaces.Services;
 using System;
 using System.Collections.Generic;
 using System.Linq.Expressions;
-using System.Text;
 
 namespace SGC.ApplicationCore.Services
 {
     public class ClienteService : IClienteService
     {
-
         private readonly IClienteRepository _clienteRepository;
 
         public ClienteService(IClienteRepository clienteRepository)
@@ -20,9 +18,7 @@ namespace SGC.ApplicationCore.Services
 
         public Cliente Adicionar(Cliente entity)
         {
-            //TODO: Adicionar regra de negócio
             return _clienteRepository.Adicionar(entity);
-              
         }
 
         public void Atualizar(Cliente entity)
@@ -48,6 +44,16 @@ namespace SGC.ApplicationCore.Services
         public void Remover(Cliente entity)
         {
             _clienteRepository.Remover(entity);
+        }
+
+        public IList<Cliente> ObterPagina(string pesquisa, int skip, int take)
+        {
+            return _clienteRepository.ObterPagina(pesquisa, skip, take);
+        }
+
+        public int Contar(string pesquisa)
+        {
+            return _clienteRepository.Contar(pesquisa);
         }
     }
 }

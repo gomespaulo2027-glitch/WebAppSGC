@@ -80,6 +80,35 @@ namespace SGC.ApplicationCore.Tests
         }
 
         [Fact]
+        public void ObterPagina_DeveEncaminharPesquisa_E_ParametrosDePaginacao()
+        {
+            var repository = new InMemoryClienteRepository();
+            repository.Adicionar(new Cliente { ClienteId = 1, Nome = "Ana" });
+            repository.Adicionar(new Cliente { ClienteId = 2, Nome = "Bento" });
+            var service = new ClienteService(repository);
+
+            var result = service.ObterPagina("Ana", 0, 10);
+
+            var cliente = Assert.Single(result);
+            Assert.Equal("Ana", cliente.Nome);
+            Assert.Equal("Ana", repository.LastSearch);
+            Assert.Equal(0, repository.LastSkip);
+            Assert.Equal(10, repository.LastTake);
+        }
+
+        [Fact]
+        public void Contar_DeveEncaminharPesquisaAoRepositorio()
+        {
+            var repository = new InMemoryClienteRepository();
+            var service = new ClienteService(repository);
+
+            var result = service.Contar("Ana");
+
+            Assert.Equal(1, result);
+            Assert.Equal("Ana", repository.LastSearch);
+        }
+
+        [Fact]
         public void Remover_DeveEncaminharClienteAoRepositorio()
         {
             var repository = new InMemoryClienteRepository();
@@ -100,6 +129,9 @@ namespace SGC.ApplicationCore.Tests
         public int RemoveCalls { get; private set; }
         public Cliente LastUpdated { get; private set; }
         public Cliente LastRemoved { get; private set; }
+        public string LastSearch { get; private set; }
+        public int LastSkip { get; private set; }
+        public int LastTake { get; private set; }
 
         public Cliente Adicionar(Cliente entity)
         {
@@ -126,6 +158,33 @@ namespace SGC.ApplicationCore.Tests
         public IEnumerable<Cliente> Buscar(Expression<Func<Cliente, bool>> predicate)
         {
             return Clientes.AsQueryable().Where(predicate).ToList();
+        }
+
+        public IList<Cliente> ObterPagina(string pesquisa, int skip, int take)
+        {
+            LastSearch = pesquisa;
+            LastSkip = skip;
+            LastTake = take;
+
+            var query = Clientes.AsQueryable();
+            if (!string.IsNullOrWhiteSpace(pesquisa))
+            {
+                query = query.Where(cliente => cliente.Nome.Contains(pesquisa));
+            }
+
+            return query.OrderBy(cliente => cliente.Nome)
+                .ThenBy(cliente => cliente.ClienteId)
+                .Skip(skip)
+                .Take(take)
+                .ToList();
+        }
+
+        public int Contar(string pesquisa)
+        {
+            LastSearch = pesquisa;
+            return string.IsNullOrWhiteSpace(pesquisa)
+                ? Clientes.Count
+                : Clientes.Count(cliente => cliente.Nome.Contains(pesquisa));
         }
 
         public void Remover(Cliente entity)
