@@ -36,12 +36,12 @@ namespace SCG.UI.Web.Controllers
                     Pesquisa = pesquisa,
                     PaginaAtual = 1,
                     TotalPaginas = 0,
-                    TotalRegistros = 0
+                    TotalRegistos = 0
                 });
             }
 
-            var totalRegistros = _clienteService.Contar(pesquisa);
-            var totalPaginas = (int)System.Math.Ceiling(totalRegistros / (double)TamanhoPagina);
+            var totalRegistos = _clienteService.Contar(pesquisa);
+            var totalPaginas = (int)System.Math.Ceiling(totalRegistos / (double)TamanhoPagina);
             var paginaAtual = totalPaginas == 0
                 ? 1
                 : System.Math.Clamp(pagina, 1, totalPaginas);
@@ -61,7 +61,7 @@ namespace SCG.UI.Web.Controllers
                         Nome = cliente.Nome
                     })
                     .ToList(),
-                TotalRegistros = totalRegistros,
+                TotalRegistos = totalRegistos,
                 PaginaAtual = paginaAtual,
                 TotalPaginas = totalPaginas
             };
