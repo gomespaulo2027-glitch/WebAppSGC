@@ -38,8 +38,9 @@ jobs:
       - name: Compile Individual and Enterprise installers
         shell: pwsh
         run: |
-          $compiler = "$env:ProgramFiles(x86)\Inno Setup 6\ISCC.exe"
-          if (-not (Test-Path $compiler)) { throw "Inno Setup compiler was not installed." }
+          $programFilesX86 = [Environment]::GetEnvironmentVariable("ProgramFiles(x86)")
+          $compiler = Join-Path $programFilesX86 "Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $compiler)) { throw "Inno Setup compiler not found at $compiler." }
           & $compiler installer/WebAppSGC-Individual.iss
           if ($LASTEXITCODE -ne 0) { throw "Individual installer compilation failed." }
           & $compiler installer/WebAppSGC-Empresarial.iss
