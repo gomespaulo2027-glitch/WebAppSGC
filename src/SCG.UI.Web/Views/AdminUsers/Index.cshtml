@@ -1,0 +1,23 @@
+@model IEnumerable<SCG.UI.Web.Models.AdminUserRoleRowViewModel>
+@{
+    ViewData["Title"] = "Gestão de utilizadores";
+}
+<h2>Gestão de utilizadores</h2>
+<p>Altere as funções com cuidado. O último administrador não pode ser despromovido.</p>
+@if (TempData["AdminUsersStatus"] != null) { <div class="alert alert-success" role="status">@TempData["AdminUsersStatus"]</div> }
+@if (TempData["AdminUsersError"] != null) { <div class="alert alert-danger" role="alert">@TempData["AdminUsersError"]</div> }
+<table class="table">
+<thead><tr><th>Email</th><th>Função actual</th><th>Nova função</th><th></th></tr></thead>
+<tbody>
+@foreach (var user in Model)
+{
+<tr><td>@user.Email</td><td>@user.CurrentRole</td><td>
+<form asp-action="SetRole" method="post" class="form-inline">
+<input type="hidden" name="userId" value="@user.Id" />
+<select name="roleName" class="form-control" aria-label="Nova função para @user.Email">
+@foreach (var role in user.AvailableRoles) { <option value="@role" selected="@(role == user.CurrentRole)">@role</option> }
+</select>
+<button type="submit" class="btn btn-primary">Guardar</button>
+</form></td></tr>
+}
+</tbody></table>
