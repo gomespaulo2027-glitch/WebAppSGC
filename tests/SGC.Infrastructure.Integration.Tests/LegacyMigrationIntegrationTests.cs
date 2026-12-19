@@ -68,6 +68,13 @@ namespace SGC.Infrastructure.Integration.Tests
                 ProviderDisplayName = "Migration sentinel",
                 UserId = userId
             });
+            identity.UserTokens.Add(new IdentityUserToken<string>
+            {
+                UserId = userId,
+                LoginProvider = "migration-sentinel",
+                Name = "saved-marker",
+                Value = "non-secret-marker"
+            });
             await identity.SaveChangesAsync();
 
             await identity.Database.MigrateAsync();
@@ -83,6 +90,7 @@ namespace SGC.Infrastructure.Integration.Tests
             Assert.Equal(1, await identity.UserClaims.CountAsync(item => item.UserId == userId));
             Assert.Equal(1, await identity.RoleClaims.CountAsync(item => item.RoleId == roleId));
             Assert.Equal(1, await identity.UserLogins.CountAsync(item => item.UserId == userId));
+            Assert.Equal(1, await identity.UserTokens.CountAsync(item => item.UserId == userId));
 
             var applied = await crm.Database.GetAppliedMigrationsAsync();
             Assert.Contains(applied, migration => migration.Contains("Inicio", StringComparison.Ordinal));

@@ -16,17 +16,18 @@ jobs:
         env:
           ACCEPT_EULA: "Y"
           MSSQL_PID: Express
-          MSSQL_SA_PASSWORD: "TestOnly_Passw0rd!2026"
+          MSSQL_SA_PASSWORD: "T3st_${{ github.run_id }}_P@ss"
         ports:
           - 1433:1433
         options: >-
-          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P 'TestOnly_Passw0rd!2026' -C -Q 'SELECT 1' || exit 1"
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P 'T3st_${{ github.run_id }}_P@ss' -C -Q 'SELECT 1' || exit 1"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 20
           --health-start-period 30s
     env:
-      SGC_TEST_SQLSERVER: "Server=localhost,1433;Database=WebAppSGC_MigrationTests;User Id=sa;Password=TestOnly_Passw0rd!2026;TrustServerCertificate=True;Encrypt=False;Connection Timeout=30;"
+      SQLSERVER_TEST_PASSWORD: "T3st_${{ github.run_id }}_P@ss"
+      SGC_TEST_SQLSERVER: "Server=localhost,1433;Database=WebAppSGC_MigrationTests;User Id=sa;Password=T3st_${{ github.run_id }}_P@ss;TrustServerCertificate=True;Encrypt=False;Connection Timeout=30;"
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -39,5 +40,17 @@ jobs:
         run: dotnet --version
       - name: Restore integration tests
         run: dotnet restore tests/SGC.Infrastructure.Integration.Tests/SGC.Infrastructure.Integration.Tests.csproj
-      - name: Apply and verify historical migrations on SQL Server
+      - name: Apply and verify historical migrations with SQL Server
         run: dotnet test tests/SGC.Infrastructure.Integration.Tests/SGC.Infrastructure.Integration.Tests.csproj --configuration Release --logger "console;verbosity=normal"
+      - name: Install SQLServer PowerShell module
+        shell: pwsh
+        run: |
+          Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
+          Install-Module SqlServer -Scope CurrentUser -Force -AllowClobber
+      - name: Exercise SQL Server backup and restore script
+        shell: pwsh
+        run: |
+          $secure = ConvertTo-SecureString $env:SQLSERVER_TEST_PASSWORD -AsPlainText -Force
+          $credential = [System.Management.Automation.PSCredential]::new("sa", $secure)
+          ./scripts/Backup-Restore-SqlServer.ps1 -Mode Backup -Instance "localhost,1433" -Database "WebAppSGC_MigrationTests" -BackupFile "/var/opt/mssql/data/WebAppSGC_MigrationTests.bak" -SqlCredential $credential -TrustServerCertificate
+          ./scripts/Backup-Restore-SqlServer.ps1 -Mode VerifyRestore -Instance "localhost,1433" -Database "WebAppSGC_MigrationTests" -BackupFile "/var/opt/mssql/data/WebAppSGC_MigrationTests.bak" -VerifyDatabase "WebAppSGC_RestoreVerification" -SqlCredential $credential -TrustServerCertificate
