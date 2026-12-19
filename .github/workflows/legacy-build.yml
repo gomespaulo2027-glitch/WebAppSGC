@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - modernization/phase-0-baseline
+      - modernization/phase-1-crm-core
   pull_request:
     branches:
       - modernization/phase-0-baseline
+      - modernization/phase-1-crm-core
   workflow_dispatch:
 
 permissions:
