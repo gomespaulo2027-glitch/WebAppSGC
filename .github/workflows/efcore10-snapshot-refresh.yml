@@ -18,6 +18,7 @@ jobs:
         with:
           ref: modernization/phase-1-crm-core
           persist-credentials: true
+          fetch-depth: 0
       - name: Install .NET 10 SDK
         uses: actions/setup-dotnet@v4
         with:
@@ -46,7 +47,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Build failed." }
           dotnet test tests/SGC.ApplicationCore.Tests/SGC.ApplicationCore.Tests.csproj --configuration Release
           if ($LASTEXITCODE -ne 0) { throw "Application tests failed." }
-      - name: Commit generated EF artifacts
+      - name: Commit generated EF artifacts safely
         shell: pwsh
         run: |
           git config user.name "github-actions[bot]"
@@ -58,6 +59,10 @@ jobs:
           } else {
             git commit -m "chore: regenerate Identity migration snapshot with EF Core 10"
             if ($LASTEXITCODE -ne 0) { throw "Could not commit generated EF artifacts." }
+            git fetch origin modernization/phase-1-crm-core
+            if ($LASTEXITCODE -ne 0) { throw "Could not fetch the latest modernization branch." }
+            git rebase origin/modernization/phase-1-crm-core
+            if ($LASTEXITCODE -ne 0) { throw "Could not rebase generated EF artifacts onto the latest branch." }
             git push origin HEAD:modernization/phase-1-crm-core
             if ($LASTEXITCODE -ne 0) { throw "Could not push generated EF artifacts." }
           }
