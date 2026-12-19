@@ -19,7 +19,7 @@ A autorização é aplicada no servidor através de políticas e atributos MVC. 
 3. Confirme que a base de dados está actualizada antes de iniciar o serviço com o bootstrap activo.
 4. O bootstrap só cria automaticamente o primeiro administrador quando a tabela de utilizadores está vazia.
 
-## Criar o primeiro administrador
+## Criar o primeiro administrador numa base de dados vazia
 
 O bootstrap está desactivado por omissão. É activado temporariamente por configuração externa, nunca por valores guardados no repositório.
 
@@ -42,15 +42,25 @@ Abra PowerShell como Administrador. Leia a palavra-passe sem a imprimir no termi
 
 A rotina cria as três funções e, apenas se não existir qualquer utilizador, cria a conta indicada e atribui-lhe Administrador. A política de palavra-passe exige pelo menos 10 caracteres, maiúscula, minúscula, número e carácter especial.
 
-Após confirmar o acesso à conta, remova imediatamente as variáveis da máquina:
+## Promover uma conta existente de forma controlada
+
+Numa actualização com contas antigas sem funções, não use uma promoção automática por ordem de registo. Defina temporariamente BootstrapAdmin__ExistingUserEmail com o endereço exacto da conta que foi validada como proprietária da instalação, além de BootstrapAdmin__Enabled=true. A rotina só promove essa conta se ela já existir; não cria nem altera a palavra-passe dessa conta.
+
+    $email = Read-Host "Email exacto da conta existente a promover"
+    [Environment]::SetEnvironmentVariable("BootstrapAdmin__ExistingUserEmail", $email, "Machine")
+    [Environment]::SetEnvironmentVariable("BootstrapAdmin__Enabled", "true", "Machine")
+    Restart-Service WebAppSGC
+
+Confirme o acesso administrativo e remova imediatamente as variáveis:
 
     [Environment]::SetEnvironmentVariable("BootstrapAdmin__Enabled", $null, "Machine")
     [Environment]::SetEnvironmentVariable("BootstrapAdmin__Email", $null, "Machine")
     [Environment]::SetEnvironmentVariable("BootstrapAdmin__Password", $null, "Machine")
+    [Environment]::SetEnvironmentVariable("BootstrapAdmin__ExistingUserEmail", $null, "Machine")
 
-Reinicie o serviço. Não coloque a palavra-passe em ficheiros de código, appsettings, argumentos de linha de comandos, repositórios ou logs.
+Reinicie o serviço. Não coloque palavras-passe em ficheiros de código, appsettings, argumentos de linha de comandos, repositórios ou logs. A promoção existente não altera credenciais, mas deve ser feita apenas por um operador local autorizado.
 
-Se já existirem utilizadores, o bootstrap não promove ninguém automaticamente. Entre com um Administrador existente e atribua as funções em /AdminUsers. Não execute SQL manual para promover utilizadores.
+Se já existirem utilizadores, o bootstrap não promove ninguém sem a configuração explícita acima. Depois, atribua as funções em /AdminUsers. Não execute SQL manual para promover utilizadores.
 
 ## Registo público
 

@@ -39,8 +39,11 @@ namespace SCG.UI.Web.Services
 
             var email = _configuration["BootstrapAdmin:Email"]?.Trim();
             var password = _configuration["BootstrapAdmin:Password"];
-            if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
-                throw new InvalidOperationException("BootstrapAdmin activo sem Email ou Password configurados por mecanismo secreto externo.");
+            var existingUserEmail = _configuration["BootstrapAdmin:ExistingUserEmail"]?.Trim();
+            if (string.IsNullOrWhiteSpace(email) && string.IsNullOrWhiteSpace(existingUserEmail))
+                throw new InvalidOperationException("BootstrapAdmin activo sem Email ou ExistingUserEmail.");
+            if (string.IsNullOrWhiteSpace(email) != string.IsNullOrWhiteSpace(password))
+                throw new InvalidOperationException("Email e Password devem ser fornecidos juntos para criar um administrador novo.");
 
             using var scope = _services.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
@@ -57,19 +60,39 @@ namespace SCG.UI.Web.Services
                         string.Join(", ", result.Errors.Select(error => error.Code)));
             }
 
-            if (await users.Users.AnyAsync(cancellationToken))
+            var anyUserExists = await users.Users.AnyAsync(cancellationToken);
+            if (anyUserExists)
             {
+                if (!string.IsNullOrWhiteSpace(existingUserEmail))
+                {
+                    var existing = await users.FindByEmailAsync(existingUserEmail);
+                    if (existing == null)
+                        throw new InvalidOperationException("BootstrapAdmin:ExistingUserEmail não corresponde a uma conta existente.");
+                    if (!await users.IsInRoleAsync(existing, RoleNames.Admin))
+                    {
+                        var grant = await users.AddToRoleAsync(existing, RoleNames.Admin);
+                        if (!grant.Succeeded)
+                            throw new InvalidOperationException("Falha ao atribuir a função de administrador à conta indicada: " +
+                                string.Join(", ", grant.Errors.Select(error => error.Code)));
+                    }
+                    _logger.LogWarning("Foi concedida a função de administrador à conta explicitamente configurada. Remova as variáveis BootstrapAdmin.");
+                }
+                else
+                {
+                    _logger.LogWarning("Já existem utilizadores; nenhum administrador foi promovido automaticamente.");
+                }
                 await transaction.CommitAsync(cancellationToken);
-                _logger.LogInformation("Bootstrap: funções verificadas; já existem utilizadores e nenhum administrador foi criado.");
                 return;
             }
+
+            if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
+                throw new InvalidOperationException("A base de dados está vazia; Email e Password são obrigatórios para criar o primeiro administrador.");
 
             var admin = new ApplicationUser { UserName = email, Email = email };
             var create = await users.CreateAsync(admin, password);
             if (!create.Succeeded)
                 throw new InvalidOperationException("Falha ao criar administrador inicial: " +
                     string.Join(", ", create.Errors.Select(error => error.Code)));
-
             var assignment = await users.AddToRoleAsync(admin, RoleNames.Admin);
             if (!assignment.Succeeded)
                 throw new InvalidOperationException("Falha ao atribuir função de administrador: " +

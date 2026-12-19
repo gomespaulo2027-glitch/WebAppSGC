@@ -1,5 +1,7 @@
 name: Regenerate Identity snapshot with EF Core 10
 on:
+  push:
+    branches: [modernization/phase-1-crm-core]
   workflow_dispatch:
 permissions:
   contents: write
