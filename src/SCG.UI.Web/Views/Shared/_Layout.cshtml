@@ -1,3 +1,6 @@
+@{
+    var activeController = ViewContext.RouteData.Values["controller"]?.ToString();
+}
 <!DOCTYPE html>
 <html lang="pt">
 <head>
@@ -18,6 +21,7 @@
     </environment>
 </head>
 <body class="crm-body">
+    <a class="crm-skip-link" href="#conteudo-principal">Saltar para o conteúdo</a>
     <header class="crm-topbar">
         <a asp-controller="Home" asp-action="Index" class="crm-brand">WebAppSGC</a>
         <div class="crm-topbar-right">
@@ -32,8 +36,8 @@
             <aside class="crm-sidebar" aria-label="Navegação principal">
                 <p class="crm-nav-label">MENU PRINCIPAL</p>
                 <nav>
-                    <a asp-controller="Home" asp-action="Index" class="crm-nav-link">Visão geral</a>
-                    <a asp-controller="Clientes" asp-action="Index" class="crm-nav-link">Clientes</a>
+                    <a asp-controller="Home" asp-action="Index" class="crm-nav-link @(activeController == "Home" ? "is-active" : "")" aria-current="@(activeController == "Home" ? "page" : null)">Visão geral</a>
+                    <a asp-controller="Clientes" asp-action="Index" class="crm-nav-link @(activeController == "Clientes" ? "is-active" : "")" aria-current="@(activeController == "Clientes" ? "page" : null)">Clientes</a>
                 </nav>
                 <div class="crm-sidebar-note">
                     <strong>WebAppSGC</strong>
@@ -41,7 +45,7 @@
                 </div>
             </aside>
         }
-        <main class="crm-main" id="conteudo-principal">
+        <main class="crm-main" id="conteudo-principal" tabindex="-1">
             @RenderBody()
             <footer class="crm-footer">WebAppSGC · Gestão de clientes</footer>
         </main>

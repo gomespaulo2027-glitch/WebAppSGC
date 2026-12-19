@@ -91,7 +91,7 @@ body.crm-body {
 .btn { min-height: 38px; padding: 8px 14px; border-radius: 6px; font-weight: 600; }
 .btn-primary { background: #245b86; border-color: #245b86; }
 .btn-primary:hover, .btn-primary:focus { background: #1d4c72; border-color: #1d4c72; }
-a:focus, button:focus { outline: 3px solid rgba(36, 91, 134, .28); outline-offset: 2px; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid rgba(36, 91, 134, .38); outline-offset: 2px; }
 @media (max-width: 767px) {
     .crm-topbar { padding: 0 16px; }
     .crm-installation-label { display: none; }
@@ -106,3 +106,11 @@ a:focus, button:focus { outline: 3px solid rgba(36, 91, 134, .28); outline-offse
     .crm-details-list { grid-template-columns: 1fr; gap: 5px; }
     .crm-details-list dd { margin-bottom: 12px; }
 }
+
+/* Acessibilidade e orientação de navegação */
+.crm-skip-link { position: absolute; z-index: 10000; top: 8px; left: -10000px; padding: 10px 14px; border-radius: 6px; background: #20384d; color: #fff; font-weight: 700; }
+.crm-skip-link:focus { left: 12px; color: #fff; }
+.crm-nav-link.is-active { background: #dce7f0; border-left: 3px solid #245b86; padding-left: 9px; color: #173f61; }
+.crm-main:focus { outline: none; }
+.crm-table > tbody > tr:hover { background: #f8fafc; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }
