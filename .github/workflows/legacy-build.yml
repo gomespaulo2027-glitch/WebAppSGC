@@ -1,0 +1,37 @@
+name: Legacy .NET build baseline
+
+on:
+  push:
+    branches:
+      - modernization/phase-0-baseline
+  pull_request:
+    branches:
+      - modernization/phase-0-baseline
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Restore and build legacy solution
+    runs-on: windows-2022
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install legacy .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 2.1.818
+
+      - name: Show SDK information
+        run: dotnet --info
+
+      - name: Restore solution
+        run: dotnet restore SGC.sln
+
+      - name: Build solution
+        run: dotnet build SGC.sln --configuration Release --no-restore
