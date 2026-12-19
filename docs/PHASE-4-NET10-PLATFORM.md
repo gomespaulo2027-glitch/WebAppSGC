@@ -10,6 +10,7 @@
 - A dependência transitiva `System.Security.Cryptography.Pkcs` foi fixada em 9.0.21 para evitar versões afectadas pelos avisos de segurança identificados no restore.
 - O arranque deixa de inserir automaticamente clientes/contactos fictícios do antigo `DbInitializer`.
 - Foram adicionados testes HTTP com `WebApplicationFactory` para confirmar que dashboard e registos de clientes exigem autenticação e que a página de login permanece pública.
+- O registo e a confirmação de conta externa estão limitados a Development; em Production os endpoints devolvem 404 e o link não é apresentado na página de login.
 - Foi criado um teste isolado com SQL Server 2022 para executar as duas cadeias históricas de migrations.
 
 ## Preservação da base de dados
@@ -29,8 +30,8 @@ O primeiro ensaio revelou `PendingModelChangesWarning` no `ApplicationDbContext`
 ## Outros bloqueios antes de produção
 
 1. Testar upgrade de uma cópia real da base legada, além da aplicação numa base vazia.
-2. O registo público ainda existe. Não distribuir em produção até implementar onboarding seguro do primeiro administrador e gestão de utilizadores por administrador.
-3. A revisão de lockout é uma mitigação inicial; ainda faltam rate limiting por conta/origem, revisão de cookies/headers e testes de autorização por perfil.
+2. Implementar onboarding seguro do primeiro administrador e gestão de utilizadores por administrador.
+3. Completar autorização por perfil, rate limiting, headers de segurança, configuração de cookies e testes dinâmicos.
 4. Os dois DbContexts continuam separados, embora actualmente usem a mesma `DefaultConnection`; backup/restauro deve abranger a base configurada.
 5. Os dados/modelos de negócio ainda incluem campos brasileiros (CPF, CEP, CBO). Não mapear CPF para NIF nem declarar a localização Angola concluída.
 6. A configuração de publicação e os instaladores Individual/Empresarial ainda não estão implementados.
